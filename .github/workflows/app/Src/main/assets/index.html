@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:sans-serif}
+#bg{position:fixed;inset:0}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#shade{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.65))}
+#top{position:fixed;top:6%;left:6%}
+#clock{font-size:96px;font-weight:200}
+#weather{font-size:28px;opacity:.8;margin-top:8px}
+#apps{position:fixed;bottom:8%;left:0;right:0;display:flex;gap:24px;padding:40px 6%;overflow-x:auto}
+.app{flex:0 0 auto;width:180px;height:110px;border-radius:22px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .2s}
+.app:focus{outline:none;transform:scale(1.12);background:rgba(255,255,255,.3);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<video id="fire" src="fire.mp4" autoplay loop muted></video>
+<div id="shade"></div>
+<div id="top"><div id="clock"></div><div id="weather"></div></div>
+<div id="apps"></div>
+<script>
+var day = new Date().getDay();
+var bgs = [
+ "linear-gradient(135deg,#5a1e0a,#1a0803)",
+ "linear-gradient(135deg,#1b2a49,#0b1020)",
+ "linear-gradient(135deg,#3a2a4f,#120c1c)",
+ "linear-gradient(135deg,#17403c,#071715)",
+ "linear-gradient(135deg,#4a3320,#150e08)",
+ "linear-gradient(135deg,#2b2f4a,#0a0b14)",
+ "linear-gradient(135deg,#4a2a3a,#150a10)"
+];
+document.getElementById("bg").style.background = bgs[day];
+if (day === 0) {
+  var v = document.getElementById("fire");
+  v.onloadeddata = function(){ v.style.display = "block"; };
+}
+function tick(){
+  var d = new Date();
+  document.getElementById("clock").textContent =
+    d.toLocaleTimeString("da-DK",{hour:"2-digit",minute:"2-digit"});
+}
+tick(); setInterval(tick, 10000);
+fetch("https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m")
+ .then(function(r){return r.json();})
+ .then(function(j){
+   document.getElementById("weather").textContent =
+     Math.round(j.current.temperature_2m) + " °C";
+ }).catch(function(){});
+var apps = ["YouTube","Netflix","HBO Max","Viaplay","Disney+","Spotify","TV 2 Play","Prime Video","DR TV","TV 3 Plus","Discovery+","Apple TV","Twitch","Plex"];
+var box = document.getElementById("apps");
+apps.forEach(function(n){
+  var a = document.createElement("div");
+  a.className = "app"; a.tabIndex = 0; a.textContent = n;
+  box.appendChild(a);
+});
+box.firstChild.focus();
+</script>
+</body>
+</html>
